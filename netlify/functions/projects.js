@@ -6,7 +6,8 @@ import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'local-dev-secret'
-const MONGODB_URI = process.env.MONGODB_URI
+const RAW_MONGODB_URI = (process.env.MONGODB_URI || '').trim().replace(/^MONGODB_URI\s*=\s*/i, '').replace(/^["']|["']$/g, '').trim()
+const MONGODB_URI = /^mongodb(\+srv)?:\/\//.test(RAW_MONGODB_URI) ? RAW_MONGODB_URI : ''
 
 const CORS_HEADERS = {
   'Content-Type': 'application/json',
