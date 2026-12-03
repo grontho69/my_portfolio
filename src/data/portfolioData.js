@@ -158,7 +158,7 @@ export const projects = [
       'Replaces fragmented storefront, custom artwork ordering, and manual Steadfast courier dispatch with one unified studio e-commerce & SaaS engine.',
     longDescription:
       'Engineered an end-to-end multi-tenant SaaS commerce platform for print studios with live artwork framing, dynamic pricing, promo engine, metered SaaS usage billing, and RBAC for Studio Admins and Fulfillment Staff.',
-    image: '',
+    image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1000&auto=format&fit=crop&q=80',
     tags: [
       'TypeScript',
       'JavaScript',
@@ -187,7 +187,7 @@ export const projects = [
       'Eliminates slow checkout drop-offs and unauthorized admin access via SSR storefronts, inventory management, and RBAC.',
     longDescription:
       'Built an end-to-end full-stack e-commerce storefront and internal operations suite with product & inventory dashboards, OWASP input validation, and containerized Docker deployment.',
-    image: '',
+    image: '/projects/volans-zenji.jpg',
     tags: [
       'Next.js (App Router)',
       'TypeScript',
@@ -217,7 +217,7 @@ export const projects = [
       'Prevents data loss during unstable connections and resolves SQL bottlenecks under concurrent multi-user sessions.',
     longDescription:
       'Architected a pnpm TypeScript monorepo (apps/web, apps/api) combining IndexedDB client-side persistence, strict Zod schema validation, Drizzle ORM, and automated Jest test coverage.',
-    image: '',
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop&q=80',
     tags: [
       'Next.js',
       'TypeScript',
@@ -247,7 +247,7 @@ export const projects = [
       'Unifies fragmented customer ordering, kitchen ticket management, and live rider GPS dispatch into one synchronized multi-portal restaurant platform.',
     longDescription:
       'Complete restaurant and on-demand food delivery architecture uniting 4 discrete operational interfaces—Customer ordering, Kitchen Display System (KDS), Logistics Rider Dispatch, and Admin Control—backed by interactive Leaflet map tracking and MongoDB/Mongoose.',
-    image: '',
+    image: '/projects/foodflow.jpg',
     tags: [
       'Next.js 16',
       'React 19',

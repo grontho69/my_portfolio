@@ -13,12 +13,23 @@ import {
 import { api } from '../../lib/api'
 import { projects as fallbackProjects, socialLinks } from '../../data/portfolioData'
 
+function resolveProjectImage(project, index) {
+  if (project.image && project.image.trim()) return project.image
+  const title = (project.title || '').toLowerCase()
+  const matched = fallbackProjects.find((fp) => {
+    const firstWord = fp.title.split(' ')[0].toLowerCase()
+    return title.includes(firstWord)
+  })
+  return matched?.image || fallbackProjects[index % fallbackProjects.length]?.image || ''
+}
+
 function ProjectCard({ project, index }) {
   const [expanded, setExpanded] = useState(false)
   const [imgError, setImgError] = useState(false)
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.08 })
 
-  const hasValidImage = Boolean(project.image && project.image.trim() && !imgError)
+  const resolvedImage = resolveProjectImage(project, index)
+  const hasValidImage = Boolean(resolvedImage && !imgError)
 
   return (
     <motion.article
@@ -35,7 +46,7 @@ function ProjectCard({ project, index }) {
         {hasValidImage ? (
           <>
             <img
-              src={project.image}
+              src={resolvedImage}
               alt={project.title}
               className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
               onError={() => setImgError(true)}
