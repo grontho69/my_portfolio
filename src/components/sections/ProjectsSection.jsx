@@ -1,174 +1,190 @@
 import { useState, useEffect } from 'react'
 import { useInView } from 'react-intersection-observer'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ExternalLink, Github, ChevronDown, ChevronUp, Star, RefreshCw } from 'lucide-react'
+import {
+  ExternalLink,
+  Github,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+  Layers,
+  ArrowUpRight,
+} from 'lucide-react'
 import { api } from '../../lib/api'
-import { projects as fallbackProjects, projectCategories as fallbackCategories } from '../../data/portfolioData'
+import { projects as fallbackProjects, socialLinks } from '../../data/portfolioData'
 
 function ProjectCard({ project, index }) {
   const [expanded, setExpanded] = useState(false)
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 })
+  const [imgError, setImgError] = useState(false)
+  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.08 })
+
+  const hasValidImage = Boolean(project.image && project.image.trim() && !imgError)
 
   return (
-    <motion.div
+    <motion.article
       ref={ref}
-      initial={{ opacity: 0, y: 40 }}
+      layout
+      initial={{ opacity: 0, y: 28 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
-      className="card-glow overflow-hidden group flex flex-col"
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.45, delay: index * 0.07 }}
+      className="card-glow flex flex-col overflow-hidden group"
     >
-      {/* Project Image */}
-      <div className="relative h-48 sm:h-52 overflow-hidden bg-dark-700 flex-shrink-0">
-        <img
-          src={project.image}
-          alt={project.title}
-          className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-          onError={(e) => {
-            e.target.style.display = 'none'
-            e.target.parentElement.innerHTML = `
-              <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d1424,#1a2235);gap:12px">
-                <div style="font-size:2.5rem">🚀</div>
-                <div style="color:#6366f1;font-family:JetBrains Mono,monospace;font-size:0.75rem;opacity:0.7">&lt;${project.title} /&gt;</div>
-              </div>
-            `
-          }}
-        />
-
-        {/* Overlay on hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-dark-800 via-transparent to-transparent opacity-60" />
-
-        {/* Featured Badge */}
-        {project.featured && (
-          <div className="absolute top-3 left-3 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold text-yellow-300"
-            style={{ background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-            <Star size={10} className="fill-yellow-300" />
-            Featured
+      {/* Visual Header: Real Screenshot or Architectural Schematic */}
+      <div className="relative h-52 sm:h-56 overflow-hidden bg-dark-800 border-b border-white/[0.06] flex-shrink-0">
+        {hasValidImage ? (
+          <>
+            <img
+              src={project.image}
+              alt={project.title}
+              className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+              onError={() => setImgError(true)}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-dark-900/90 via-dark-900/20 to-transparent" />
+          </>
+        ) : (
+          <div className="w-full h-full relative flex flex-col justify-between p-5 bg-architectural-grid">
+            <div
+              className="absolute inset-0 opacity-30"
+              style={{
+                background:
+                  index % 2 === 0
+                    ? 'radial-gradient(circle at 80% 20%, rgba(16,185,129,0.28), transparent 60%)'
+                    : 'radial-gradient(circle at 20% 80%, rgba(245,158,11,0.22), transparent 60%)',
+              }}
+            />
+            <div className="relative flex items-center justify-between">
+              <span className="font-mono text-[11px] text-emerald-400">
+                CASE_STUDY // 0{index + 1}
+              </span>
+              <Layers size={16} className="text-zinc-500" />
+            </div>
+            <div className="relative">
+              <p className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider mb-1">
+                Production Architecture
+              </p>
+              <p className="font-display font-bold text-lg sm:text-xl text-white/90 line-clamp-2">
+                {project.title}
+              </p>
+            </div>
           </div>
         )}
 
-        {/* Action buttons overlay */}
-        <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          {project.liveLink && (
-            <a
-              href={project.liveLink}
-              target="_blank"
-              rel="noreferrer"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-white transition-all"
-              style={{ background: 'rgba(99, 102, 241, 0.8)', backdropFilter: 'blur(8px)' }}
-              aria-label="Live Demo"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <ExternalLink size={14} />
-            </a>
-          )}
-          {project.githubLink && (
-            <a
-              href={project.githubLink}
-              target="_blank"
-              rel="noreferrer"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-white transition-all"
-              style={{ background: 'rgba(30, 30, 50, 0.8)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.15)' }}
-              aria-label="GitHub Repository"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Github size={14} />
-            </a>
+        {/* Top Badges */}
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
+          <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-dark-950/85 border border-white/10 text-emerald-300 backdrop-blur-md">
+            {project.category || 'Full Stack'}
+          </span>
+          {project.featured && (
+            <span className="px-2.5 py-1 rounded-lg text-[10px] font-mono uppercase tracking-wider bg-amber-500/15 border border-amber-400/30 text-amber-300 backdrop-blur-md">
+              Featured
+            </span>
           )}
         </div>
       </div>
 
-      {/* Card Content */}
-      <div className="p-5 flex flex-col flex-1">
-        {/* Category */}
-        <span className="tag w-fit mb-3">{project.category || 'Full Stack'}</span>
+      {/* Card Body */}
+      <div className="p-6 flex flex-col flex-1 gap-4">
+        <div>
+          <h3 className="text-xl font-display font-bold text-white group-hover:text-emerald-300 transition-colors leading-snug mb-2">
+            {project.title}
+          </h3>
+          <p className="text-zinc-400 text-sm leading-relaxed">
+            {project.description}
+          </p>
+        </div>
 
-        {/* Title */}
-        <h3 className="text-lg font-display font-bold text-white mb-2 group-hover:text-indigo-300 transition-colors">
-          {project.title}
-        </h3>
-
-        {/* Description */}
-        <p className="text-slate-400 text-sm leading-relaxed mb-4 line-clamp-2">
-          {project.description}
-        </p>
-
-        {/* Tech Tags */}
-        {project.tags && project.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {project.tags.slice(0, 4).map((tag) => (
-              <span key={tag} className="tag">{tag}</span>
-            ))}
-            {project.tags.length > 4 && (
-              <span className="tag">+{project.tags.length - 4}</span>
-            )}
+        {/* Problem Solved Callout */}
+        {project.problemSolved && (
+          <div className="p-3.5 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/20">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-400 mb-1">
+              Problem Solved
+            </p>
+            <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+              {project.problemSolved}
+            </p>
           </div>
         )}
 
-        {/* Expand Button */}
-        {(project.longDescription || (project.highlights && project.highlights.length > 0)) && (
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 transition-colors mb-3"
-          >
-            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            {expanded ? 'Less details' : 'More details'}
-          </button>
+        {/* Tech Stack Tags */}
+        {Array.isArray(project.tags) && project.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {project.tags.map((tag) => (
+              <span key={tag} className="tag text-[11px]">
+                {tag}
+              </span>
+            ))}
+          </div>
         )}
 
-        {/* Expandable highlights */}
-        <AnimatePresence>
-          {expanded && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="overflow-hidden"
+        {/* Key Highlights Toggle */}
+        {Array.isArray(project.highlights) && project.highlights.length > 0 && (
+          <div>
+            <button
+              type="button"
+              onClick={() => setExpanded(!expanded)}
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
             >
-              {project.longDescription && (
-                <p className="text-slate-400 text-sm leading-relaxed mb-3">{project.longDescription}</p>
-              )}
-              {project.highlights && project.highlights.length > 0 && (
-                <div className="space-y-1.5 mb-3">
-                  {project.highlights.map((h) => (
-                    <div key={h} className="flex items-start gap-2 text-sm text-slate-300">
-                      <span className="text-indigo-400 mt-0.5 flex-shrink-0">▸</span>
-                      {h}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+              {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              {expanded ? 'Hide engineering details' : `View ${project.highlights.length} engineering highlights`}
+            </button>
 
-        {/* CTA Links */}
-        <div className="flex gap-3 mt-auto pt-4 border-t border-white/5">
-          {project.liveLink && (
+            <AnimatePresence>
+              {expanded && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="overflow-hidden"
+                >
+                  <ul className="mt-3 space-y-2 pt-3 border-t border-white/[0.06]">
+                    {project.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                        <CheckCircle2 size={14} className="text-emerald-400 flex-shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
+        {/* Footer Links */}
+        <div className="flex items-center gap-3 mt-auto pt-4 border-t border-white/[0.07]">
+          {project.liveLink ? (
             <a
               href={project.liveLink}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 text-sm font-medium text-indigo-400 hover:text-white transition-colors group/link"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors"
             >
-              <ExternalLink size={14} className="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
+              <ExternalLink size={13} />
               Live Demo
             </a>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-mono text-zinc-500 bg-white/[0.03] border border-white/[0.06]">
+              Private / Demo on Request
+            </span>
           )}
+
           {project.githubLink && (
             <a
               href={project.githubLink}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white transition-colors ml-auto"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white bg-white/[0.03] border border-white/10 hover:border-emerald-500/40 transition-all ml-auto"
             >
               <Github size={14} />
-              Source Code
+              GitHub
+              <ArrowUpRight size={12} />
             </a>
           )}
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   )
 }
 
@@ -188,7 +204,7 @@ export default function ProjectsSection() {
           setProjectsList(fallbackProjects)
         }
       } catch (err) {
-        console.warn('Could not fetch projects from API, falling back to local data:', err)
+        console.warn('API unavailable, using fallback CV projects:', err)
         setProjectsList(fallbackProjects)
       } finally {
         setLoading(false)
@@ -197,12 +213,8 @@ export default function ProjectsSection() {
     fetchProjects()
   }, [])
 
-  // Derive categories dynamically from available projects
-  const availableCategories = ['All', ...new Set(projectsList.map(p => p.category).filter(Boolean))]
-
-  const filtered = projectsList.filter(
-    (p) => activeFilter === 'All' || p.category === activeFilter
-  )
+  const availableCategories = ['All', ...new Set(projectsList.map((p) => p.category).filter(Boolean))]
+  const filtered = projectsList.filter((p) => activeFilter === 'All' || p.category === activeFilter)
 
   return (
     <section id="projects" className="relative">
@@ -210,31 +222,33 @@ export default function ProjectsSection() {
         {/* Header */}
         <motion.div
           ref={ref}
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-12"
+          transition={{ duration: 0.5 }}
+          className="mb-10"
         >
-          <p className="text-indigo-400 font-mono text-sm tracking-widest uppercase mb-3">What I've built</p>
-          <h2 className="section-title">
-            Featured <span className="gradient-text">Projects</span>
-          </h2>
-          <p className="section-subtitle mt-3">
-            A selection of projects that showcase my skills and problem-solving approach
-          </p>
-          <div className="w-20 h-1 mx-auto mt-4 rounded-full"
-            style={{ background: 'linear-gradient(90deg, #6366f1, #06b6d4)' }} />
+          <span className="section-eyebrow">03 · Selected Work</span>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <h2 className="section-title">
+              Featured <span className="gradient-text">Projects</span>
+            </h2>
+            <p className="text-sm text-zinc-400 max-w-md">
+              Production e-commerce platforms, multi-tenant SaaS engines, TypeScript monorepos, and automated B2B diagnostics pipelines.
+            </p>
+          </div>
         </motion.div>
 
-        {/* Filter Tabs */}
-        <div className="flex flex-wrap gap-2 justify-center mb-10">
+        {/* Category Filter */}
+        <div className="flex flex-wrap gap-2 mb-8">
           {availableCategories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setActiveFilter(cat)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
+              className={`px-4 py-2 rounded-xl text-xs font-mono transition-all cursor-pointer ${
                 activeFilter === cat
-                  ? 'bg-indigo-500 text-white shadow-glow'
-                  : 'text-slate-400 hover:text-white border border-white/10 hover:border-indigo-500/40'
+                  ? 'bg-emerald-500 text-zinc-950 font-semibold'
+                  : 'bg-white/[0.03] text-zinc-400 border border-white/10 hover:text-white hover:border-emerald-500/35'
               }`}
             >
               {cat}
@@ -242,18 +256,14 @@ export default function ProjectsSection() {
           ))}
         </div>
 
-        {/* Loading state */}
+        {/* Projects Grid */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <div className="w-8 h-8 border-2 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
-            <p className="text-slate-400 text-sm">Loading projects...</p>
+            <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin" />
+            <p className="text-zinc-500 text-xs font-mono">Loading projects from database...</p>
           </div>
         ) : (
-          /* Projects Grid */
-          <motion.div
-            layout
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
+          <motion.div layout className="grid md:grid-cols-2 gap-6">
             <AnimatePresence mode="popLayout">
               {filtered.map((project, i) => (
                 <ProjectCard key={project._id || project.id || i} project={project} index={i} />
@@ -263,30 +273,24 @@ export default function ProjectsSection() {
         )}
 
         {!loading && filtered.length === 0 && (
-          <div className="text-center py-20 text-slate-500">
-            <p className="text-5xl mb-4">🔍</p>
-            <p>No projects in this category yet.</p>
+          <div className="card-glow p-12 text-center text-zinc-500">
+            <p className="font-mono text-sm">No projects found in this category yet.</p>
           </div>
         )}
 
         {/* GitHub CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.4 }}
-          className="text-center mt-12"
-        >
-          <p className="text-slate-400 mb-4">Want to see more of my work?</p>
+        <div className="mt-12 text-center">
           <a
-            href="https://github.com/grontho69"
+            href={socialLinks.github}
             target="_blank"
             rel="noreferrer"
             className="btn-secondary inline-flex"
           >
-            <Github size={18} />
-            View all on GitHub
+            <Github size={16} />
+            Explore more repositories on GitHub
+            <ArrowUpRight size={15} />
           </a>
-        </motion.div>
+        </div>
       </div>
     </section>
   )

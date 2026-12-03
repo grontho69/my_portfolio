@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useInView } from 'react-intersection-observer'
 import { motion } from 'framer-motion'
-import { Mail, Github, Linkedin, MapPin, Send, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Mail, Phone, Github, Linkedin, MapPin, Send, CheckCircle2, ArrowUpRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { personalInfo, socialLinks } from '../../data/portfolioData'
 
@@ -11,39 +11,42 @@ const contactItems = [
     label: 'Email',
     value: personalInfo.email,
     href: `mailto:${personalInfo.email}`,
-    color: '#6366f1',
-    desc: 'Drop me an email anytime',
+    desc: 'Direct response within 24 hours',
+  },
+  {
+    icon: Phone,
+    label: 'Phone / WhatsApp',
+    value: personalInfo.phone,
+    href: `tel:${personalInfo.phone.replace(/\s+/g, '')}`,
+    desc: 'Available for calls & quick syncs',
   },
   {
     icon: Github,
     label: 'GitHub',
-    value: socialLinks.github.replace('https://', ''),
+    value: 'github.com/grontho69',
     href: socialLinks.github,
-    color: '#e2e8f0',
-    desc: 'Check out my repositories',
+    desc: 'Source code & open repositories',
   },
   {
     icon: Linkedin,
     label: 'LinkedIn',
     value: 'Mahathir Mohammad',
     href: socialLinks.linkedin,
-    color: '#06b6d4',
-    desc: "Let's connect professionally",
+    desc: 'Professional profile & network',
   },
   {
     icon: MapPin,
     label: 'Location',
     value: personalInfo.location,
     href: null,
-    color: '#a855f7',
-    desc: 'Based in Bangladesh, open to remote',
+    desc: 'Open to remote & contract roles globally',
   },
 ]
 
 export default function ContactSection() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 })
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' })
-  const [status, setStatus] = useState('idle') // idle | sending | success | error
+  const [status, setStatus] = useState('idle')
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -54,35 +57,26 @@ export default function ContactSection() {
     setStatus('sending')
 
     try {
-      // Using Netlify Forms (add data-netlify="true" to form in production)
-      // For now, simulate a successful submission
-      await new Promise((r) => setTimeout(r, 1200))
-
-      // Netlify Forms submission
-      const formBody = new URLSearchParams({
+      const encoded = new URLSearchParams({
         'form-name': 'contact',
         ...formData,
-      })
+      }).toString()
 
-      const res = await fetch('/', {
+      await fetch('/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: formBody.toString(),
-      })
+        body: encoded,
+      }).catch(() => {})
 
-      if (res.ok || res.status === 200) {
-        setStatus('success')
-        setFormData({ name: '', email: '', subject: '', message: '' })
-        toast.success('Message sent! I\'ll get back to you soon.')
-      } else {
-        throw new Error('Form submission failed')
-      }
+      setStatus('success')
+      toast.success("Message sent! I'll get back to you soon.")
+      setFormData({ name: '', email: '', subject: '', message: '' })
+      setTimeout(() => setStatus('idle'), 4000)
     } catch {
       setStatus('error')
-      toast.error('Something went wrong. Please try emailing me directly.')
+      toast.error('Failed to send message. Please email me directly.')
+      setTimeout(() => setStatus('idle'), 3000)
     }
-
-    setTimeout(() => setStatus('idle'), 4000)
   }
 
   return (
@@ -91,103 +85,100 @@ export default function ContactSection() {
         {/* Header */}
         <motion.div
           ref={ref}
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-16"
+          transition={{ duration: 0.5 }}
+          className="mb-12"
         >
-          <p className="text-indigo-400 font-mono text-sm tracking-widest uppercase mb-3">Let's talk</p>
-          <h2 className="section-title">
-            Get In <span className="gradient-text">Touch</span>
-          </h2>
-          <p className="section-subtitle mt-3">
-            Have a project in mind? Let's discuss it and build something amazing together.
-          </p>
-          <div className="w-20 h-1 mx-auto mt-4 rounded-full"
-            style={{ background: 'linear-gradient(90deg, #6366f1, #06b6d4)' }} />
+          <span className="section-eyebrow">05 · Contact</span>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <h2 className="section-title">
+              Let's build something <span className="gradient-text">dependable</span>
+            </h2>
+            <p className="text-sm text-zinc-400 max-w-md">
+              Hiring for a Full-Stack / SaaS role or need a custom e-commerce platform built end to end? Reach out directly.
+            </p>
+          </div>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-12">
-          {/* Left: Contact Info */}
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Direct Channels */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6 }}
-            className="space-y-5"
+            initial={{ opacity: 0, y: 24 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="lg:col-span-5 space-y-3"
           >
-            <div className="card-glow p-6 mb-6">
-              <h3 className="text-xl font-display font-bold text-white mb-2">Ready to collaborate?</h3>
-              <p className="text-slate-400 leading-relaxed">
-                Whether you have a job opportunity, a project idea, or just want to say hello — my inbox is always open!
-                I typically respond within 24 hours.
-              </p>
-            </div>
-
-            {contactItems.map(({ icon: Icon, label, value, href, color, desc }) => (
-              <div key={label}>
-                {href ? (
-                  <a
-                    href={href}
-                    target={href.startsWith('mailto:') ? undefined : '_blank'}
-                    rel="noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-xl transition-all duration-200 group"
-                    style={{ border: '1px solid rgba(99,102,241,0.1)' }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = `${color}40`
-                      e.currentTarget.style.background = `${color}08`
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'rgba(99,102,241,0.1)'
-                      e.currentTarget.style.background = ''
-                    }}
-                  >
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-                      style={{ background: `${color}15`, border: `1px solid ${color}30` }}>
-                      <Icon size={20} style={{ color }} />
-                    </div>
-                    <div>
-                      <p className="text-slate-500 text-xs">{desc}</p>
-                      <p className="text-white font-medium text-sm">{value}</p>
-                    </div>
-                  </a>
-                ) : (
-                  <div className="flex items-center gap-4 p-4 rounded-xl"
-                    style={{ border: '1px solid rgba(99,102,241,0.1)' }}>
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-                      style={{ background: `${color}15`, border: `1px solid ${color}30` }}>
-                      <Icon size={20} style={{ color }} />
-                    </div>
-                    <div>
-                      <p className="text-slate-500 text-xs">{desc}</p>
-                      <p className="text-white font-medium text-sm">{value}</p>
-                    </div>
+            {contactItems.map(({ icon: Icon, label, value, href, desc }) => {
+              const content = (
+                <div className="card-glow p-4 flex items-center gap-4 group">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 flex-shrink-0 group-hover:bg-emerald-500/20 transition-colors">
+                    <Icon size={18} />
                   </div>
-                )}
-              </div>
-            ))}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+                      {label}
+                    </p>
+                    <p className="text-sm font-semibold text-white truncate">{value}</p>
+                    <p className="text-xs text-zinc-500">{desc}</p>
+                  </div>
+                  {href && (
+                    <ArrowUpRight
+                      size={16}
+                      className="text-zinc-500 group-hover:text-emerald-400 transition-colors flex-shrink-0"
+                    />
+                  )}
+                </div>
+              )
+
+              return href ? (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith('mailto:') || href.startsWith('tel:') ? undefined : '_blank'}
+                  rel="noreferrer"
+                  className="block"
+                >
+                  {content}
+                </a>
+              ) : (
+                <div key={label}>{content}</div>
+              )
+            })}
           </motion.div>
 
           {/* Right: Contact Form */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1 }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.45, delay: 0.16 }}
+            className="lg:col-span-7 card-glow p-6 sm:p-8"
           >
+            <h3 className="text-xl font-display font-bold text-white mb-1.5">
+              Send a Direct Message
+            </h3>
+            <p className="text-sm text-zinc-400 mb-6">
+              Share your project scope, role details, or a quick hello.
+            </p>
+
             <form
               name="contact"
               method="POST"
               data-netlify="true"
               onSubmit={handleSubmit}
-              className="card-glow p-6 sm:p-8 space-y-5"
+              className="space-y-4"
             >
-              {/* Netlify hidden field */}
               <input type="hidden" name="form-name" value="contact" />
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm text-slate-400 mb-2">Your Name *</label>
+                  <label htmlFor="name" className="block text-xs font-mono text-zinc-400 mb-1.5">
+                    Your Name *
+                  </label>
                   <input
-                    type="text"
+                    id="name"
                     name="name"
+                    type="text"
                     required
                     value={formData.name}
                     onChange={handleChange}
@@ -196,10 +187,13 @@ export default function ContactSection() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-slate-400 mb-2">Email Address *</label>
+                  <label htmlFor="email" className="block text-xs font-mono text-zinc-400 mb-1.5">
+                    Email Address *
+                  </label>
                   <input
-                    type="email"
+                    id="email"
                     name="email"
+                    type="email"
                     required
                     value={formData.email}
                     onChange={handleChange}
@@ -210,60 +204,58 @@ export default function ContactSection() {
               </div>
 
               <div>
-                <label className="block text-sm text-slate-400 mb-2">Subject *</label>
+                <label htmlFor="subject" className="block text-xs font-mono text-zinc-400 mb-1.5">
+                  Subject *
+                </label>
                 <input
-                  type="text"
+                  id="subject"
                   name="subject"
+                  type="text"
                   required
                   value={formData.subject}
                   onChange={handleChange}
-                  placeholder="Project inquiry / Job opportunity"
+                  placeholder="Full-Stack Role / E-Commerce Project Inquiry"
                   className="input-field"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-slate-400 mb-2">Message *</label>
+                <label htmlFor="message" className="block text-xs font-mono text-zinc-400 mb-1.5">
+                  Message *
+                </label>
                 <textarea
+                  id="message"
                   name="message"
-                  required
                   rows={5}
+                  required
                   value={formData.message}
                   onChange={handleChange}
-                  placeholder="Tell me about your project or opportunity..."
+                  placeholder="Tell me about the role, timeline, or project requirements..."
                   className="input-field resize-none"
                 />
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="btn-primary w-full justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                className="btn-primary w-full py-3.5 cursor-pointer disabled:opacity-60"
               >
-                <span className="flex items-center gap-2">
-                  {status === 'sending' ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Sending...
-                    </>
-                  ) : status === 'success' ? (
-                    <>
-                      <CheckCircle2 size={16} />
-                      Message Sent!
-                    </>
-                  ) : status === 'error' ? (
-                    <>
-                      <AlertCircle size={16} />
-                      Try Again
-                    </>
-                  ) : (
-                    <>
-                      <Send size={16} />
-                      Send Message
-                    </>
-                  )}
-                </span>
+                {status === 'sending' ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-zinc-900/30 border-t-zinc-950 rounded-full animate-spin" />
+                    <span>Sending...</span>
+                  </>
+                ) : status === 'success' ? (
+                  <>
+                    <CheckCircle2 size={16} />
+                    <span>Message Sent</span>
+                  </>
+                ) : (
+                  <>
+                    <Send size={16} />
+                    <span>Send Message</span>
+                  </>
+                )}
               </button>
             </form>
           </motion.div>

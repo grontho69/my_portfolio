@@ -2,12 +2,11 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import ParticleBackground from '../components/ParticleBackground'
 
 export default function MainLayout() {
   const location = useLocation()
 
-  // Handle hash navigation across different routes (e.g. from /blog -> /#projects)
+  // Handle hash navigation across routes (e.g., from /blog -> /#projects)
   useEffect(() => {
     if (location.hash) {
       const id = location.hash.replace('#', '')
@@ -16,25 +15,34 @@ export default function MainLayout() {
         if (el) {
           el.scrollIntoView({ behavior: 'smooth' })
         }
-      }, 150)
+      }, 120)
       return () => clearTimeout(timer)
     } else if (location.pathname === '/') {
-      // If user clicked home or logo from another page, scroll to top
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }, [location.pathname, location.hash])
 
   return (
-    <div className="relative min-h-screen bg-dark-800 overflow-x-hidden">
-      {/* Animated Background */}
-      <ParticleBackground />
-
-      {/* Subtle noise overlay */}
-      <div className="fixed inset-0 pointer-events-none z-0 opacity-20"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E")`,
-        }}
-      />
+    <div className="relative min-h-screen bg-dark-900 text-zinc-100 overflow-x-hidden">
+      {/* Architectural Grid & Ambient Spotlight */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute inset-0 bg-architectural-grid opacity-80" />
+        {/* Top emerald ambient glow */}
+        <div
+          className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full blur-[130px] opacity-20"
+          style={{ background: 'radial-gradient(circle, #10b981 0%, transparent 70%)' }}
+        />
+        {/* Subtle warm amber secondary accent */}
+        <div
+          className="absolute top-[38%] -right-40 w-[520px] h-[520px] rounded-full blur-[140px] opacity-10"
+          style={{ background: 'radial-gradient(circle, #f59e0b 0%, transparent 70%)' }}
+        />
+        {/* Bottom-left cool slate depth */}
+        <div
+          className="absolute bottom-0 -left-40 w-[520px] h-[520px] rounded-full blur-[140px] opacity-10"
+          style={{ background: 'radial-gradient(circle, #06b6d4 0%, transparent 70%)' }}
+        />
+      </div>
 
       {/* Navbar */}
       <Navbar />

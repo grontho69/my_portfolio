@@ -19,6 +19,7 @@ const CORS_HEADERS = {
 const ProjectSchema = new mongoose.Schema({
   title: { type: String, required: true },
   description: { type: String, required: true },
+  problemSolved: String,
   longDescription: String,
   image: String,
   tags: [String],

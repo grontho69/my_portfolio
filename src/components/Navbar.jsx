@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, X, Code2, Download } from 'lucide-react'
+import { Menu, X, ArrowUpRight, Terminal } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { personalInfo, navItems } from '../data/portfolioData'
 
@@ -11,19 +11,17 @@ export default function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  // Scroll detection for navbar background & active section
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20)
+      setScrolled(window.scrollY > 24)
 
       if (location.pathname === '/') {
-        // Active section tracking only on homepage
         const sections = ['home', 'about', 'skills', 'projects', 'experience', 'contact']
         const current = sections.find((section) => {
           const el = document.getElementById(section)
           if (el) {
             const rect = el.getBoundingClientRect()
-            return rect.top <= 120 && rect.bottom >= 120
+            return rect.top <= 140 && rect.bottom >= 140
           }
           return false
         })
@@ -35,7 +33,6 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [location.pathname])
 
-  // Close mobile menu on route change
   useEffect(() => {
     setIsOpen(false)
   }, [location])
@@ -43,19 +40,14 @@ export default function Navbar() {
   const handleNavClick = (href) => {
     setIsOpen(false)
 
-    // If already on homepage, smooth scroll directly
     if (location.pathname === '/') {
       if (href === '#home' || href === '/') {
         window.scrollTo({ top: 0, behavior: 'smooth' })
       } else if (href.startsWith('#')) {
-        const id = href.slice(1)
-        const el = document.getElementById(id)
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' })
-        }
+        const el = document.getElementById(href.slice(1))
+        if (el) el.scrollIntoView({ behavior: 'smooth' })
       }
     } else {
-      // If on another page (e.g. /blog or /blog/:slug)
       if (href === '#home' || href === '/') {
         navigate('/')
         window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -69,48 +61,50 @@ export default function Navbar() {
 
   const isActive = (href) => {
     if (location.pathname === '/') {
-      if (href.startsWith('#')) {
-        return activeSection === href.slice(1)
-      }
-      return false
+      return href.startsWith('#') && activeSection === href.slice(1)
     }
     return location.pathname === href
   }
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'py-3 glass border-b border-indigo-500/10'
-            : 'py-5 bg-transparent'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            {/* Logo */}
+      <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div
+          className={`mx-auto transition-all duration-300 ${
+            scrolled
+              ? 'max-w-5xl mt-3 px-4'
+              : 'max-w-6xl mt-0 px-4 sm:px-6 lg:px-8'
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between transition-all duration-300 ${
+              scrolled
+                ? 'glass border rounded-2xl px-4 sm:px-5 h-14 shadow-card'
+                : 'h-20'
+            }`}
+          >
+            {/* Brand */}
             <Link
               to="/"
-              className="flex items-center gap-2 group"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="flex items-center gap-2.5 group"
             >
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center relative overflow-hidden"
-                style={{ background: 'linear-gradient(135deg, #6366f1, #06b6d4)' }}
-              >
-                <Code2 size={18} className="text-white relative z-10" />
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center group-hover:bg-emerald-500/20 transition-colors">
+                <Terminal size={17} className="text-emerald-400" />
               </div>
-              <span className="font-display font-bold text-lg text-white hidden sm:block">
-                <span className="gradient-text">MM</span>
-                <span className="text-slate-400 text-sm font-normal ml-1.5">dev</span>
-              </span>
+              <div className="flex flex-col leading-none">
+                <span className="font-display font-bold text-sm sm:text-base text-white tracking-tight">
+                  mahathir<span className="text-emerald-400">.dev</span>
+                </span>
+                <span className="font-mono text-[10px] text-zinc-500 hidden sm:block mt-0.5">
+                  Full-Stack · SaaS
+                </span>
+              </div>
             </Link>
 
-            {/* Desktop Nav Links */}
-            <div className="hidden md:flex items-center gap-6">
-              {navItems.map((item) => (
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center gap-6">
+              {navItems.map((item) =>
                 item.href.startsWith('#') ? (
                   <button
                     key={item.label}
@@ -129,123 +123,108 @@ export default function Navbar() {
                     {item.label}
                   </Link>
                 )
-              ))}
-            </div>
+              )}
+            </nav>
 
-            {/* CTA + Mobile Toggle */}
-            <div className="flex items-center gap-3">
-              <a
-                href={personalInfo.resumeLink}
-                download
-                className="hidden md:flex items-center gap-2 btn-secondary py-2 text-sm"
-              >
-                <Download size={14} />
-                Resume
-              </a>
-
-              {/* Mobile menu button */}
+            {/* Right Action + Mobile Menu Button */}
+            <div className="flex items-center gap-2.5">
               <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl glass text-slate-300 hover:text-white transition-colors"
-                aria-label="Toggle menu"
+                type="button"
+                onClick={() => handleNavClick('#contact')}
+                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
               >
-                {isOpen ? <X size={20} /> : <Menu size={20} />}
+                Hire Me
+                <ArrowUpRight size={14} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsOpen(true)}
+                className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-300 hover:text-white cursor-pointer"
+                aria-label="Open menu"
+              >
+                <Menu size={18} />
               </button>
             </div>
           </div>
         </div>
-      </motion.nav>
+      </header>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
               onClick={() => setIsOpen(false)}
+              className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm md:hidden"
             />
-
-            {/* Drawer */}
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-72 md:hidden"
-              style={{
-                background: 'rgba(10, 15, 30, 0.98)',
-                borderLeft: '1px solid rgba(99, 102, 241, 0.2)',
-                backdropFilter: 'blur(20px)',
-              }}
+              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+              className="fixed top-0 right-0 bottom-0 z-50 w-72 bg-dark-800 border-l border-white/10 md:hidden flex flex-col"
             >
-              {/* Drawer Header */}
-              <div className="flex items-center justify-between p-5 border-b border-indigo-500/10">
+              <div className="flex items-center justify-between p-5 border-b border-white/10">
                 <span className="font-display font-bold text-white">
-                  <span className="gradient-text">MM</span>
-                  <span className="text-slate-400 text-sm font-normal ml-1.5">dev</span>
+                  mahathir<span className="text-emerald-400">.dev</span>
                 </span>
                 <button
+                  type="button"
                   onClick={() => setIsOpen(false)}
-                  className="w-9 h-9 flex items-center justify-center rounded-xl glass text-slate-300 hover:text-white"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/10 text-zinc-400 hover:text-white cursor-pointer"
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </div>
 
-              {/* Drawer Links */}
-              <nav className="p-5 space-y-1">
-                {navItems.map((item, i) => (
-                  <motion.div
-                    key={item.label}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.06 }}
-                  >
-                    {item.href.startsWith('#') ? (
-                      <button
-                        type="button"
-                        onClick={() => handleNavClick(item.href)}
-                        className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
-                          isActive(item.href)
-                            ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
-                            : 'text-slate-300 hover:text-white hover:bg-white/5'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    ) : (
-                      <Link
-                        to={item.href}
-                        onClick={() => setIsOpen(false)}
-                        className={`block px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-                          isActive(item.href)
-                            ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
-                            : 'text-slate-300 hover:text-white hover:bg-white/5'
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
-                    )}
-                  </motion.div>
-                ))}
+              <nav className="p-4 space-y-1 flex-1">
+                {navItems.map((item) =>
+                  item.href.startsWith('#') ? (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => handleNavClick(item.href)}
+                      className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                        isActive(item.href)
+                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                          : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ) : (
+                    <Link
+                      key={item.label}
+                      to={item.href}
+                      onClick={() => setIsOpen(false)}
+                      className={`block px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                        isActive(item.href)
+                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                          : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  )
+                )}
               </nav>
 
-              {/* Drawer Footer */}
-              <div className="absolute bottom-8 left-5 right-5">
-                <a
-                  href={personalInfo.resumeLink}
-                  download
-                  className="btn-primary w-full justify-center"
+              <div className="p-5 border-t border-white/10 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => handleNavClick('#contact')}
+                  className="btn-primary w-full py-2.5 text-sm cursor-pointer"
                 >
-                  <span className="flex items-center gap-2">
-                    <Download size={16} />
-                    Download Resume
-                  </span>
-                </a>
+                  <span>Hire Me</span>
+                  <ArrowUpRight size={15} />
+                </button>
+                <p className="text-[11px] font-mono text-zinc-500 text-center">
+                  {personalInfo.email}
+                </p>
               </div>
             </motion.div>
           </>

@@ -186,10 +186,11 @@ function ProjectEditor({ project, onSave, onCancel }) {
   const [form, setForm] = useState({
     title: project?.title || '',
     description: project?.description || '',
+    problemSolved: project?.problemSolved || '',
     longDescription: project?.longDescription || '',
     image: project?.image || '',
     tags: Array.isArray(project?.tags) ? project.tags.join(', ') : (typeof project?.tags === 'string' ? project.tags : ''),
-    category: project?.category || 'Full Stack',
+    category: project?.category || 'SaaS & E-Commerce',
     liveLink: project?.liveLink || '',
     githubLink: project?.githubLink || '',
     featured: project?.featured ?? false,
@@ -198,7 +199,7 @@ function ProjectEditor({ project, onSave, onCancel }) {
   })
   const [saving, setSaving] = useState(false)
 
-  const categories = ['Full Stack', 'Frontend', 'Backend', 'API', 'Mobile']
+  const categories = ['SaaS & E-Commerce', 'Full Stack', 'Automation & DevOps', 'Frontend', 'Backend', 'API']
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -266,6 +267,12 @@ function ProjectEditor({ project, onSave, onCancel }) {
           <label className="block text-xs text-slate-500 mb-1">Short Description * (shown on card)</label>
           <textarea name="description" value={form.description} onChange={handleChange} rows={2}
             placeholder="A brief description of what this project does..." className="input-field text-sm resize-none" />
+        </div>
+
+        <div>
+          <label className="block text-xs text-slate-500 mb-1">Problem Solved (highlighted callout for recruiters)</label>
+          <textarea name="problemSolved" value={form.problemSolved} onChange={handleChange} rows={2}
+            placeholder="What concrete business or engineering problem did this solve?" className="input-field text-sm resize-none" />
         </div>
 
         <div>

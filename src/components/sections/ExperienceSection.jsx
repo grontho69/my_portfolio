@@ -1,104 +1,7 @@
 import { useInView } from 'react-intersection-observer'
 import { motion } from 'framer-motion'
-import { Briefcase, GraduationCap } from 'lucide-react'
-import { experiences } from '../../data/portfolioData'
-
-function TimelineItem({ exp, index }) {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.2 })
-  const isWork = exp.type === 'work'
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, x: index % 2 === 0 ? -40 : 40 }}
-      animate={inView ? { opacity: 1, x: 0 } : {}}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="relative flex gap-6 pb-12 last:pb-0"
-    >
-      {/* Left: Icon & Line */}
-      <div className="flex flex-col items-center flex-shrink-0">
-        {/* Icon */}
-        <div
-          className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-lg"
-          style={{
-            background: isWork
-              ? 'linear-gradient(135deg, #6366f1, #4f46e5)'
-              : 'linear-gradient(135deg, #06b6d4, #0284c7)',
-            boxShadow: isWork
-              ? '0 0 20px rgba(99, 102, 241, 0.4)'
-              : '0 0 20px rgba(6, 182, 212, 0.4)',
-          }}
-        >
-          {exp.icon}
-        </div>
-
-        {/* Connector line */}
-        <div
-          className="w-0.5 flex-1 mt-3"
-          style={{ background: 'linear-gradient(to bottom, rgba(99,102,241,0.4), rgba(99,102,241,0.05))' }}
-        />
-      </div>
-
-      {/* Right: Content */}
-      <div className="flex-1 pb-2">
-        <div className="card-glow p-5 sm:p-6">
-          {/* Header */}
-          <div className="flex flex-wrap gap-2 items-start justify-between mb-3">
-            <div>
-              <h3 className="text-white font-display font-bold text-lg leading-tight">{exp.title}</h3>
-              <div className="flex items-center gap-2 mt-1">
-                {isWork ? (
-                  <Briefcase size={13} className="text-indigo-400" />
-                ) : (
-                  <GraduationCap size={13} className="text-cyan-400" />
-                )}
-                <span className={`text-sm font-medium ${isWork ? 'text-indigo-300' : 'text-cyan-300'}`}>
-                  {exp.company}
-                </span>
-                <span className="text-slate-600">•</span>
-                <span className="text-slate-500 text-sm">{exp.location}</span>
-              </div>
-            </div>
-            <span
-              className="flex-shrink-0 text-xs px-3 py-1 rounded-full font-medium"
-              style={{
-                background: isWork ? 'rgba(99, 102, 241, 0.1)' : 'rgba(6, 182, 212, 0.1)',
-                border: isWork ? '1px solid rgba(99, 102, 241, 0.3)' : '1px solid rgba(6, 182, 212, 0.3)',
-                color: isWork ? '#a5b4fc' : '#67e8f9',
-              }}
-            >
-              {exp.period}
-            </span>
-          </div>
-
-          {/* Description */}
-          <p className="text-slate-400 text-sm leading-relaxed mb-4">{exp.description}</p>
-
-          {/* Highlights */}
-          {exp.highlights.length > 0 && (
-            <div className="space-y-1.5 mb-4">
-              {exp.highlights.map((h) => (
-                <div key={h} className="flex items-start gap-2 text-sm text-slate-300">
-                  <span className="text-indigo-400 mt-0.5 flex-shrink-0">▸</span>
-                  {h}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Tech Tags */}
-          {exp.technologies.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/5">
-              {exp.technologies.map((tech) => (
-                <span key={tech} className="tag">{tech}</span>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    </motion.div>
-  )
-}
+import { Briefcase, GraduationCap, Calendar, MapPin, CheckCircle2 } from 'lucide-react'
+import { workExperiences, educationList } from '../../data/portfolioData'
 
 export default function ExperienceSection() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 })
@@ -109,26 +12,117 @@ export default function ExperienceSection() {
         {/* Header */}
         <motion.div
           ref={ref}
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-16"
+          transition={{ duration: 0.5 }}
+          className="mb-12"
         >
-          <p className="text-indigo-400 font-mono text-sm tracking-widest uppercase mb-3">My Journey</p>
-          <h2 className="section-title">
-            Experience & <span className="gradient-text">Education</span>
-          </h2>
-          <p className="section-subtitle mt-3">
-            My professional path and academic background
-          </p>
-          <div className="w-20 h-1 mx-auto mt-4 rounded-full"
-            style={{ background: 'linear-gradient(90deg, #6366f1, #06b6d4)' }} />
+          <span className="section-eyebrow">04 · Career & Credentials</span>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <h2 className="section-title">
+              Experience & <span className="gradient-text">Education</span>
+            </h2>
+            <p className="text-sm text-zinc-400 max-w-md">
+              Hands-on contract engineering, SaaS architecture, technical mentorship, and computer science foundations.
+            </p>
+          </div>
         </motion.div>
 
-        {/* Timeline */}
-        <div className="max-w-3xl mx-auto">
-          {experiences.map((exp, i) => (
-            <TimelineItem key={i} exp={exp} index={i} />
-          ))}
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          {/* Left 8 Cols: Work Experience */}
+          <div className="lg:col-span-8 space-y-5">
+            {workExperiences.map((exp, idx) => (
+              <motion.div
+                key={exp.role}
+                initial={{ opacity: 0, y: 24 }}
+                animate={inView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.45, delay: idx * 0.1 }}
+                className="card-glow p-6 sm:p-7"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                      <Briefcase size={19} />
+                    </div>
+                    <div>
+                      <h3 className="text-lg sm:text-xl font-display font-bold text-white leading-snug">
+                        {exp.role}
+                      </h3>
+                      <p className="text-emerald-400 text-sm font-medium mt-0.5">
+                        {exp.company}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:items-end gap-1 font-mono text-xs text-zinc-400">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-200">
+                      <Calendar size={12} className="text-emerald-400" />
+                      {exp.period}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+                      <MapPin size={11} />
+                      {exp.location}
+                    </span>
+                  </div>
+                </div>
+
+                <ul className="space-y-2.5 mb-5">
+                  {exp.highlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 text-sm text-zinc-300 leading-relaxed">
+                      <CheckCircle2 size={15} className="text-emerald-400 flex-shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {exp.technologies?.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/[0.06]">
+                    {exp.technologies.map((tech) => (
+                      <span key={tech} className="tag text-[11px]">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Right 4 Cols: Education */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.45, delay: 0.2 }}
+            className="lg:col-span-4 space-y-4"
+          >
+            <div className="card-glow p-6">
+              <div className="flex items-center gap-2.5 mb-5">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
+                  <GraduationCap size={18} />
+                </div>
+                <div>
+                  <h3 className="text-base font-display font-bold text-white">Education</h3>
+                  <p className="text-xs font-mono text-zinc-500">Academic & Specialization</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {educationList.map((edu) => (
+                  <div
+                    key={edu.degree}
+                    className="p-4 rounded-xl bg-white/[0.025] border border-white/[0.07]"
+                  >
+                    <span className="inline-block font-mono text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded mb-2">
+                      {edu.year}
+                    </span>
+                    <h4 className="text-sm font-display font-bold text-white leading-snug">
+                      {edu.degree}
+                    </h4>
+                    <p className="text-xs text-zinc-400 mt-1">{edu.institution}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
