@@ -1,29 +1,35 @@
 import { useInView } from 'react-intersection-observer'
 import { motion } from 'framer-motion'
-import { ShoppingBag, Server, Shield, Zap, MapPin, Users } from 'lucide-react'
+import { ShoppingBag, Layers, ShieldCheck, CloudCog, MapPin, Users, CheckCircle2 } from 'lucide-react'
 import { personalInfo, coreMetrics } from '../../data/portfolioData'
 
 const focusPillars = [
   {
     icon: ShoppingBag,
-    title: 'Custom E-Commerce & Print-on-Demand',
-    desc: 'Storefronts, inventory dashboards, 300 DPI artwork upload pipelines, promo engines, SSLCommerz/bKash/Stripe webhooks, and Steadfast Courier API dispatch.',
+    title: 'E-Commerce & Payments',
+    desc: 'High-conversion SSR storefronts, inventory & order management, promo engines, SSLCommerz/bKash/Stripe webhooks, and Steadfast Courier dispatch.',
   },
   {
-    icon: Server,
-    title: 'Multi-Tenant SaaS & Monorepos',
-    desc: 'Normalized PostgreSQL schemas with Drizzle ORM, composite indexing (sub-50ms queries), Redis caching/queues, and pnpm TypeScript monorepos.',
+    icon: Layers,
+    title: 'Multi-Tenant SaaS & APIs',
+    desc: 'Normalized PostgreSQL & MongoDB architectures, Drizzle ORM, sub-50ms composite-indexed queries, Redis caching, and TypeScript monorepos.',
   },
   {
-    icon: Shield,
-    title: 'Security, Auth & Reliability',
-    desc: 'OAuth 2.0, JWT/session auth, fine-grained RBAC, OWASP input validation, offline-first IndexedDB persistence, and Jest/Supertest E2E suites.',
+    icon: ShieldCheck,
+    title: 'Security & Code Quality',
+    desc: 'OAuth 2.0, JWT/session authentication, Role-Based Access Control (RBAC), OWASP hardening, offline resilience, and automated Jest/Supertest suites.',
   },
   {
-    icon: Zap,
-    title: 'DevOps, CI/CD & Performance',
-    desc: 'Dockerized Linux deployments, scheduled GitHub Actions automation pipelines, AWS S3/R2 storage, and Core Web Vitals optimization.',
+    icon: CloudCog,
+    title: 'Cloud & DevOps Delivery',
+    desc: 'Dockerized Linux deployments, AWS S3/R2 object storage, GitHub Actions CI/CD pipelines, analytics tracking, and Core Web Vitals optimization.',
   },
+]
+
+const engineeringPrinciples = [
+  'Clean, type-safe TypeScript & modular full-stack architecture',
+  'Database-first performance tuning & zero-data-loss UX',
+  'Production security by default (RBAC, OWASP, webhook verification)',
 ]
 
 export default function AboutSection() {
@@ -43,18 +49,18 @@ export default function AboutSection() {
           <span className="section-eyebrow">01 · About</span>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <h2 className="section-title">
-              Engineering systems built for{' '}
-              <span className="gradient-text">real business impact</span>
+              Engineering software built for{' '}
+              <span className="gradient-text">scale & reliability</span>
             </h2>
             <p className="font-mono text-xs text-zinc-500">
-              End-to-end ownership · Architecture to Production
+              Independent Ownership · Architecture to Production
             </p>
           </div>
         </motion.div>
 
-        {/* Asymmetric Bento Grid */}
+        {/* Executive Overview Grid */}
         <div className="grid lg:grid-cols-12 gap-5">
-          {/* Main Summary Card */}
+          {/* Left: Professional Narrative */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -62,34 +68,48 @@ export default function AboutSection() {
             className="lg:col-span-7 card-glow p-6 sm:p-8 flex flex-col justify-between gap-6"
           >
             <div className="space-y-4">
-              <span className="tag-emerald">Professional Summary</span>
-              <p className="text-zinc-200 text-base sm:text-lg leading-relaxed">
+              <div className="flex items-center justify-between gap-2">
+                <span className="tag-emerald">Executive Profile</span>
+                <span className="font-mono text-[11px] text-zinc-500">Full-Stack · SaaS</span>
+              </div>
+
+              <p className="text-zinc-100 text-base sm:text-lg font-medium leading-relaxed">
                 {personalInfo.shortBio}
               </p>
+
               <p className="text-zinc-400 text-sm sm:text-base leading-relaxed">
                 {personalInfo.longBio}
               </p>
+
+              <div className="pt-2 space-y-2">
+                {engineeringPrinciples.map((point) => (
+                  <div key={point} className="flex items-start gap-2.5 text-sm text-zinc-300">
+                    <CheckCircle2 size={15} className="text-emerald-400 flex-shrink-0 mt-0.5" />
+                    <span>{point}</span>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-3 pt-4 border-t border-white/[0.07]">
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.025] border border-white/[0.06]">
-                <MapPin size={18} className="text-emerald-400 flex-shrink-0" />
+            <div className="grid sm:grid-cols-2 gap-3 pt-5 border-t border-white/[0.07]">
+              <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.06]">
+                <MapPin size={17} className="text-emerald-400 flex-shrink-0" />
                 <div>
-                  <p className="text-xs font-mono text-zinc-500">Base & Availability</p>
+                  <p className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider">Location</p>
                   <p className="text-sm font-medium text-white">Dhaka, BD · Remote Ready</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.025] border border-white/[0.06]">
-                <Users size={18} className="text-amber-400 flex-shrink-0" />
+              <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.06]">
+                <Users size={17} className="text-amber-400 flex-shrink-0" />
                 <div>
-                  <p className="text-xs font-mono text-zinc-500">Community Role</p>
-                  <p className="text-sm font-medium text-white">Technical Mentor @ Programming Hero</p>
+                  <p className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider">Mentorship</p>
+                  <p className="text-sm font-medium text-white">Technical Mentor · Programming Hero</p>
                 </div>
               </div>
             </div>
           </motion.div>
 
-          {/* Right Metrics 2x2 Bento */}
+          {/* Right: Key Metrics 2x2 Bento */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -99,20 +119,20 @@ export default function AboutSection() {
             {coreMetrics.map((m) => (
               <div
                 key={m.label}
-                className="card-glow p-5 flex flex-col justify-between"
+                className="card-glow p-5 flex flex-col justify-between min-h-[148px]"
               >
-                <span className="text-3xl sm:text-4xl font-display font-bold gradient-text">
+                <span className="text-2xl sm:text-3xl font-display font-bold gradient-text leading-tight">
                   {m.value}
                 </span>
                 <div className="mt-4">
                   <p className="text-sm font-semibold text-white">{m.label}</p>
-                  <p className="text-xs text-zinc-500 mt-0.5 leading-snug">{m.sub}</p>
+                  <p className="text-xs text-zinc-500 mt-1 leading-snug">{m.sub}</p>
                 </div>
               </div>
             ))}
           </motion.div>
 
-          {/* 4 Engineering Pillars Row */}
+          {/* Bottom Row: 4 Core Engineering Pillars */}
           {focusPillars.map(({ icon: Icon, title, desc }, i) => (
             <motion.div
               key={title}

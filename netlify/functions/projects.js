@@ -54,10 +54,21 @@ export const handler = async (event) => {
 
   const admin = verifyToken(event)
   const params = event.queryStringParameters || {}
+  const method = event.httpMethod
+
+  if (!MONGODB_URI) {
+    if (method === 'GET' && !params.id) {
+      return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify([]) }
+    }
+    return {
+      statusCode: 503,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: 'Database not configured. Add MONGODB_URI in Netlify Environment Variables.' }),
+    }
+  }
 
   try {
     await connectDB()
-    const method = event.httpMethod
 
     if (method === 'GET') {
       if (params.id) {

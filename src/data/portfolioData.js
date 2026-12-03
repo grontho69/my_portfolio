@@ -10,7 +10,7 @@ export const personalInfo = {
   shortBio:
     'Full-Stack Developer capable of independently designing, developing, deploying, and maintaining custom e-commerce systems, web applications, and multi-tenant SaaS platforms end to end.',
   longBio:
-    'Hands-on experience across product & inventory management, customer artwork upload & live print customization (300 DPI), Bangladeshi & international payment gateways (SSLCommerz, bKash, Stripe), Steadfast Courier API integration, AWS S3 / R2 object storage, Redis caching, Docker, CI/CD, and OWASP security.',
+    'I specialize in translating complex business workflows into fast, secure, and maintainable web software—spanning conversion-focused storefronts, multi-tenant SaaS architectures, local and international payment integrations (SSLCommerz, bKash, Stripe), courier APIs, cloud storage, caching, and containerized CI/CD deployments.',
   location: 'Dhaka, Bangladesh',
   available: true,
   email: 'mahathirm880@gmail.com',
@@ -40,10 +40,10 @@ export const navItems = [
 // CORE METRICS / CAPABILITIES (For Hero & About Bento Grid)
 // ============================================================
 export const coreMetrics = [
-  { value: '4+', label: 'Production Platforms', sub: 'E-Commerce, SaaS & Automation' },
-  { value: '<50ms', label: 'Query Performance', sub: 'Indexed PostgreSQL & Redis' },
-  { value: '300 DPI', label: 'Print Engine', sub: 'Custom artwork & live preview' },
-  { value: '3x', label: 'Payment Gateways', sub: 'SSLCommerz · bKash · Stripe' },
+  { value: '4+', label: 'Production Systems', sub: 'E-Commerce, SaaS & Multi-Portal Apps' },
+  { value: '<50ms', label: 'Query Latency', sub: 'Indexed PostgreSQL & Redis Caching' },
+  { value: 'End-to-End', label: 'Full Ownership', sub: 'System Design to Linux Deployment' },
+  { value: '3+', label: 'Payment Gateways', sub: 'SSLCommerz · bKash · Stripe' },
 ]
 
 // ============================================================
